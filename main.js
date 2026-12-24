@@ -28,7 +28,7 @@ const N = films.length, calm = matchMedia('(prefers-reduced-motion:reduce)').mat
 $('#films').innerHTML = '<p class="note">Self-initiated concept ads. Not commissioned by or affiliated with the brands shown.</p>' + films.map((f, i) => `<article class="film"><img class="film-poster" src="media/${f.id}.jpg" alt="" loading="lazy"><div><p class="n">${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}<b>Concept ad</b></p><h2>${f.title}</h2><p class="d">${f.desc}</p><div class="tags">${f.tags.map(t => `<span>${t}</span>`).join('')}</div></div><button class="play" data-film="${i}" aria-label="Play ${f.title}">Play film</button></article>`).join('');
 $('#rows').innerHTML = more.map(([a, b, c, url], i) => { const inner = `<b>${a}</b><span>${b}</span><em>${c}</em>`; return url ? `<a class="row" data-i="${i}" href="${url}" target="_blank" rel="noopener">${inner}</a>` : `<button class="row" data-i="${i}">${inner}</button>`; }).join('');
 const box = $('#box'), media = $('.media', box);
-function show(node, caption) { media.replaceChildren(node); $('p', box).textContent = caption; box.showModal(); }
+function show(node, caption) { $('video', media)?.pause(); media.replaceChildren(node); $('p', box).textContent = caption; box.showModal(); }
 function playFilm(i) {
   const f = films[i], v = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true, poster: `media/${f.id}.jpg`, src: FULL + f.id + '.mp4' });
   show(v, `${f.title}. Concept ad, not affiliated with the brand.`);
@@ -36,7 +36,8 @@ function playFilm(i) {
 $$('.play').forEach(b => b.onclick = () => playFilm(+b.dataset.film));
 $('.x', box).onclick = () => box.close();
 box.onclick = e => { if (e.target === box) box.close(); };
-box.addEventListener('close', () => { $('video', media)?.pause(); media.replaceChildren(); });
+box.addEventListener('close', () => { if (box.open) return; // already showing the next one
+  $('video', media)?.pause(); media.replaceChildren(); });
 const peek = $('#peek');
 $$('.row').forEach(r => {
   const src = `media/w${r.dataset.i}.jpg`;
